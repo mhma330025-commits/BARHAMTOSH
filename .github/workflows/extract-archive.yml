@@ -1,0 +1,60 @@
+name: Extract Archive
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  extract:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          ref: main
+
+      - name: Download ZIP
+        run: |
+          curl -L -o extract.zip "https://github.com/mhma330025-commits/BARHAMTOSH/raw/main/barhamtosh-super-app-complete%20%281%29.zip"
+
+      - name: Extract ZIP
+        run: |
+          mkdir -p /tmp/extract
+          unzip -o extract.zip -d /tmp/extract
+
+      - name: Move contents to root
+        run: |
+          # Get list of top-level items in extracted directory
+          items=($(ls -A /tmp/extract))
+          count=${#items[@]}
+          if [ "$count" -eq 1 ]; then
+            # Exactly one top-level directory - move its contents to root
+            mv /tmp/extract/${items[0]}/* /tmp/extract/
+            mv /tmp/extract/${items[0]}/.[!.]* /tmp/extract/ 2>/dev/null || true
+          fi
+          rm -f /tmp/extract/extract-archive.yml 2>/dev/null || true
+          # Move everything to the repo root
+          for item in /tmp/extract/*; do
+            basename=$(basename "$item")
+            if [ -d "$item" ] && [ "$basename" = ".github" ]; then
+              # Preserve .github directory
+              if [ ! -d "/home/runner/work/BARHAMTOSH/BARHAMTOSH/$basename" ]; then
+                cp -r "$item" "/home/runner/work/BARHAMTOSH/BARHAMTOSH/"
+              fi
+            elif [ -d "$item" ]; then
+              cp -r "$item" "/home/runner/work/BARHAMTOSH/BARHAMTOSH/"
+            else
+              cp -f "$item" "/home/runner/work/BARHAMTOSH/BARHAMTOSH/"
+            fi
+          done
+
+      - name: Commit and push
+        run: |
+          cd /home/runner/work/BARHAMTOSH/BARHAMTOSH
+          git config user.name "github-actions"
+          git config user.email "actions@github.com"
+          git add -A
+          git commit -m "Extract archive contents to repository root" || echo "No changes to commit"
+          git push
