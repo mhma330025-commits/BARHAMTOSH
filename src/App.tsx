@@ -50,7 +50,8 @@ export default function App() {
   const [adminClaimed, setAdminClaimed] = useState(false);
 
   const [isLoginRoute, setIsLoginRoute] = useState(window.location.pathname.replace(/\/+$/, '').endsWith('/login'));
-  const requestedReturnTo = new URLSearchParams(window.location.search).get('returnTo') || '/';
+  const defaultReturnPath = window.location.pathname.startsWith('/BARHAMTOSH') ? '/BARHAMTOSH/' : '/';
+  const requestedReturnTo = new URLSearchParams(window.location.search).get('returnTo') || defaultReturnPath;
   const loginReturnToRef = useRef(requestedReturnTo.startsWith('/') && !requestedReturnTo.startsWith('//') && !requestedReturnTo.includes('/login') ? requestedReturnTo : '/');
   const [searchOpen, setSearchOpen] = useState(false);
   const [notifOpen, setNotifOpen] = useState(false);
