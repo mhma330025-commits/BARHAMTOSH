@@ -212,6 +212,7 @@ export function createAuthV2Router() {
     if (!phone || !password) return res.status(400).json({ error: 'رقم الهاتف وكلمة المرور مطلوبان.' });
     const user = db.prepare('SELECT * FROM users WHERE phone = ?').get(phone) as AccountRow | undefined;
     if (!user) return res.status(401).json({ error: 'رقم الهاتف أو كلمة المرور غير صحيحة.' });
+    if (!user.password_hash) return res.status(409).json({ error: 'هذا حساب قديم. حدّث الحساب أولاً برمز واتساب ثم أنشئ كلمة مرور سرية.' , upgradeRequired: true });
     if (user.locked_until && new Date(user.locked_until).getTime() > Date.now()) {
       return res.status(429).json({ error: 'تم إيقاف محاولات الدخول مؤقتاً. حاول لاحقاً.' });
     }
