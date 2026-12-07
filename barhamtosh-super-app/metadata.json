@@ -1,0 +1,6 @@
+{
+  "name": "برهمتوش — BARHAMTOSH",
+  "description": "المنظومة الرقمية المتكاملة لقرية برهمتوش — الخدمات، السوق، الصحة، المواصلات، المجتمع، الخريطة، والتنمية المحلية في منصة واحدة.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
