@@ -49,7 +49,10 @@ export default function App() {
   const [activeProfileId, setActiveProfileId] = useState<number | null>(null);
   const [adminClaimed, setAdminClaimed] = useState(false);
 
-  const [isLoginRoute, setIsLoginRoute] = useState(window.location.pathname.replace(/\/+$/, '').endsWith('/login'));
+  const [authRoute, setAuthRoute] = useState<'login' | 'register' | null>(() => {
+    const path = window.location.pathname.replace(/\/+$/, '');
+    return path.endsWith('/register') ? 'register' : path.endsWith('/login') ? 'login' : null;
+  });
   const defaultReturnPath = window.location.pathname.startsWith('/BARHAMTOSH') ? '/BARHAMTOSH/' : '/';
   const requestedReturnTo = new URLSearchParams(window.location.search).get('returnTo') || defaultReturnPath;
   const loginReturnToRef = useRef(requestedReturnTo.startsWith('/') && !requestedReturnTo.startsWith('//') && !requestedReturnTo.includes('/login') ? requestedReturnTo : '/');
@@ -87,24 +90,29 @@ export default function App() {
 
   const appBasePath = window.location.pathname.startsWith('/BARHAMTOSH') ? '/BARHAMTOSH/' : '/';
   const openLogin = () => {
-    if (isLoginRoute) return;
-    loginReturnToRef.current = window.location.pathname + window.location.search;
-    const loginUrl = appBasePath + 'login?returnTo=' + encodeURIComponent(loginReturnToRef.current);
+    if (!authRoute) loginReturnToRef.current = window.location.pathname + window.location.search;
+    const loginUrl = appBasePath + 'login?returnTo=' + encodeURIComponent(loginReturnToRef.current || appBasePath);
     window.history.pushState({ page: 'login' }, '', loginUrl);
-    setIsLoginRoute(true);
+    setAuthRoute('login');
+    window.scrollTo({ top: 0, behavior: 'auto' });
+  };
+  const switchAuthRoute = (route: 'login' | 'register') => {
+    const url = appBasePath + route + '?returnTo=' + encodeURIComponent(loginReturnToRef.current || appBasePath);
+    window.history.pushState({ page: route }, '', url);
+    setAuthRoute(route);
     window.scrollTo({ top: 0, behavior: 'auto' });
   };
   const closeLogin = () => {
     const target = loginReturnToRef.current || appBasePath;
     window.history.replaceState({}, '', target);
-    setIsLoginRoute(false);
+    setAuthRoute(null);
     setActiveTab(resolveSectionFromUrl() || 'home');
   };
 
   useEffect(() => {
     const onPopState = () => {
-      const onLoginPage = window.location.pathname.replace(/\/+$/, '').endsWith('/login');
-      setIsLoginRoute(onLoginPage);
+      const currentPath = window.location.pathname.replace(/\/+$/, '');
+      setAuthRoute(currentPath.endsWith('/register') ? 'register' : currentPath.endsWith('/login') ? 'login' : null);
       const resolved = resolveSectionFromUrl() || 'home';
       setActiveTab(resolved);
       if (resolved === 'home') {
@@ -279,11 +287,13 @@ export default function App() {
     return null;
   };
 
-  if (isLoginRoute) {
+  if (authRoute) {
     return (
       <AuthModal
         open
         standalone
+        flow={authRoute}
+        onSwitchFlow={switchAuthRoute}
         onClose={closeLogin}
         lang={lang}
         adminClaimed={adminClaimed}
