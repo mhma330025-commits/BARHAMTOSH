@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import {
   Home, Briefcase, MapPin, Users, UserCircle, MessageSquare, ShoppingBag, Car,
   Stethoscope, AlertTriangle, Landmark, Lightbulb, Sparkles, CalendarCheck,
@@ -47,6 +47,21 @@ export const AppShell: React.FC<AppShellProps> = ({
   const [showIosModal, setShowIosModal] = useState(false);
   const [showMobileMenu, setShowMobileMenu] = useState(false);
   const [syncMessage, setSyncMessage] = useState<string | null>(null);
+
+  // Treat the mobile section sheet as a modal and support keyboard dismissal.
+  useEffect(() => {
+    if (!showMobileMenu) return;
+    const previousOverflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') setShowMobileMenu(false);
+    };
+    window.addEventListener('keydown', handleKeyDown);
+    return () => {
+      document.body.style.overflow = previousOverflow;
+      window.removeEventListener('keydown', handleKeyDown);
+    };
+  }, [showMobileMenu]);
   const isOnline = useOnlineStatus();
   const { isInstallable, isInstalled, isIOS, install } = usePWAInstall();
   const queuedCount = getOfflineQueue().length;
@@ -311,6 +326,7 @@ export const AppShell: React.FC<AppShellProps> = ({
             <button
               key={tab.id}
               onClick={() => onSelectTab(tab.id)}
+              aria-current={active ? "page" : undefined}
               className={`flex min-h-[44px] flex-col items-center justify-center gap-1 text-[11px] font-medium ${
                 active ? 'text-teal-700 dark:text-teal-400' : 'text-slate-500 dark:text-slate-400'
               }`}
@@ -320,7 +336,7 @@ export const AppShell: React.FC<AppShellProps> = ({
             </button>
           );
         })}
-        <button type="button" onClick={() => setShowMobileMenu(true)} aria-label="فتح جميع أقسام برهمتوش" aria-expanded={showMobileMenu} className="flex min-h-[44px] flex-col items-center justify-center gap-1 text-[11px] font-medium text-slate-500 dark:text-slate-400">
+        <button type="button" onClick={() => setShowMobileMenu(true)} aria-label="فتح جميع أقسام برهمتوش" aria-expanded={showMobileMenu} aria-haspopup="dialog" className={`flex min-h-[44px] flex-col items-center justify-center gap-1 text-[11px] font-medium ${!mobileTabs.some((tab) => tab.id === activeTab) ? "text-teal-700 dark:text-teal-400" : "text-slate-500 dark:text-slate-400"}`}>
           <Menu className="h-5 w-5" />
           <span>المزيد</span>
         </button>
@@ -329,7 +345,7 @@ export const AppShell: React.FC<AppShellProps> = ({
       {showMobileMenu && (
         <div className="fixed inset-0 z-50 lg:hidden" role="dialog" aria-modal="true" aria-label="جميع أقسام برهمتوش">
           <button className="absolute inset-0 bg-slate-950/55 backdrop-blur-sm" onClick={() => setShowMobileMenu(false)} aria-label="إغلاق القائمة" />
-          <section className="absolute inset-x-0 bottom-0 max-h-[85dvh] overflow-y-auto rounded-t-3xl border-t border-slate-200 bg-white p-4 pb-[calc(1rem+env(safe-area-inset-bottom))] shadow-2xl dark:border-slate-700 dark:bg-[#0F172A]">
+          <section className="absolute inset-x-0 bottom-0 max-h-[min(85dvh,760px)] overscroll-contain overflow-y-auto rounded-t-3xl border-t border-slate-200 bg-white p-4 pb-[calc(1rem+env(safe-area-inset-bottom))] shadow-2xl dark:border-slate-700 dark:bg-[#0F172A]">
             <div className="mb-4 flex items-center justify-between">
               <h2 className="font-display text-base font-extrabold">جميع أقسام برهمتوش</h2>
               <button onClick={() => setShowMobileMenu(false)} className="flex h-10 w-10 items-center justify-center rounded-xl hover:bg-slate-100 dark:hover:bg-slate-800" aria-label="إغلاق"><X className="h-5 w-5" /></button>
@@ -339,7 +355,7 @@ export const AppShell: React.FC<AppShellProps> = ({
                 const Icon = item.icon;
                 const active = activeTab === item.id;
                 return (
-                  <button key={item.id} onClick={() => { onSelectTab(item.id); setShowMobileMenu(false); }} className={`flex min-h-12 min-w-0 items-center gap-2 rounded-xl border px-3 py-3 text-start text-xs font-semibold transition ${active ? 'border-teal-600 bg-teal-50 text-teal-800 dark:bg-teal-950/50 dark:text-teal-300' : 'border-slate-200 text-slate-700 hover:bg-slate-50 dark:border-slate-700 dark:text-slate-200 dark:hover:bg-slate-800'}`}>
+                  <button key={item.id} aria-current={active ? "page" : undefined} onClick={() => { onSelectTab(item.id); setShowMobileMenu(false); }} className={`flex min-h-12 min-w-0 items-center gap-2 rounded-xl border px-3 py-3 text-start text-xs font-semibold transition ${active ? 'border-teal-600 bg-teal-50 text-teal-800 dark:bg-teal-950/50 dark:text-teal-300' : 'border-slate-200 text-slate-700 hover:bg-slate-50 dark:border-slate-700 dark:text-slate-200 dark:hover:bg-slate-800'}`}>
                     <Icon className="h-4 w-4 shrink-0" /><span className="min-w-0 truncate">{item.label}</span>
                   </button>
                 );
