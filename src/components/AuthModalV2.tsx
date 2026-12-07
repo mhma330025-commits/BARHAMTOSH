@@ -265,7 +265,7 @@ export const AuthModalV2: React.FC<Props> = ({ open, onClose, lang, adminClaimed
               {ar ? `أدخل رمز التحقق المرسل إلى واتساب رقم ${phone}` : `Enter the WhatsApp verification code sent to ${phone}`}
             </div>
             {previewOtp && <div className="rounded-lg border border-amber-300 bg-amber-50 px-3 py-2 text-xs text-amber-900">{ar ? 'رمز اختبار آلي فقط:' : 'Automated test code only:'} <strong className="font-mono">{previewOtp}</strong></div>}
-            <input type="text" inputMode="numeric" dir="ltr" maxLength={6} value={code} onChange={e => setCode(e.target.value.replace(/\\D/g, '').slice(0, 6))} required
+            <input type="text" inputMode="numeric" dir="ltr" maxLength={6} value={code} onChange={e => setCode(e.target.value.replace(/\D/g, '').slice(0, 6))} required
               className="w-full rounded-lg border border-slate-300 bg-white px-3 py-4 text-center font-mono text-xl tracking-[0.5em] dark:border-slate-700 dark:bg-slate-950" />
             <div className="flex gap-2">
               <button type="button" onClick={() => setStep('form')} className="rounded-lg border border-slate-300 px-4 py-3 text-xs font-semibold dark:border-slate-700">{ar ? 'رجوع' : 'Back'}</button>
