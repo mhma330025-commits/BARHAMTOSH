@@ -232,6 +232,23 @@ export function createAuthV2Router() {
     return res.json({ ...session, user: publicUser(user), profiles });
   });
 
+  router.get('/me', (req, res) => {
+    const header = req.headers.authorization || '';
+    const token = header.startsWith('Bearer ') ? header.slice(7).trim() : '';
+    if (!token) return res.status(401).json({ error: 'يجب تسجيل الدخول أولاً.' });
+    const tokenHash = hashSessionToken(token);
+    const session = db.prepare(
+      'SELECT user_id, active_profile_id, expires_at FROM sessions WHERE token_hash = ?'
+    ).get(tokenHash) as { user_id: number; active_profile_id: number | null; expires_at: string } | undefined;
+    if (!session || new Date(session.expires_at).getTime() <= Date.now()) {
+      return res.status(401).json({ error: 'انتهت جلسة الدخول. سجّل الدخول مرة أخرى.' });
+    }
+    const user = db.prepare('SELECT * FROM users WHERE id = ? AND is_active = 1').get(session.user_id) as AccountRow | undefined;
+    if (!user) return res.status(401).json({ error: 'الحساب غير نشط.' });
+    const profiles = db.prepare('SELECT * FROM activity_profiles WHERE user_id = ?').all(user.id);
+    return res.json({ user: publicUser(user), profiles, activeProfileId: session.active_profile_id ?? null });
+  });
+
   router.post('/upgrade/request', rateLimit(5, 15 * 60 * 1000), async (req, res) => {
     const phone = normalizePhone(String(req.body?.phone || ''));
     if (!phone) return res.status(400).json({ error: 'رقم الهاتف غير صحيح.' });
