@@ -1,0 +1,11 @@
+name = "barhamtosh-api-preview"
+main = "cloudflare/worker.ts"
+compatibility_date = "2026-12-07"
+workers_dev = true
+
+[vars]
+APP_ENV = "preview"
+
+# Intentionally no production routes, secrets, database credentials, or
+# Hyperdrive binding yet. Add Hyperdrive only after a PostgreSQL provider
+# and a staging database have been explicitly selected and provisioned.
