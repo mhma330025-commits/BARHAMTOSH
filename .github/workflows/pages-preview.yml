@@ -1,4 +1,5 @@
 name: BARHAMTOSH GitHub Pages Preview
+# Trigger fresh deployment after Pages source configuration
 
 on:
   push:
