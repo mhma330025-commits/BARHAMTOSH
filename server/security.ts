@@ -1,7 +1,21 @@
 import crypto from 'crypto';
 import path from 'path';
 
-// In-memory runtime fallback keys (when process.env secrets are not configured)
+// Production must use stable, independently managed secrets. Random fallbacks are
+// allowed only for local development and automated tests.
+if (process.env.NODE_ENV === 'production') {
+  const requiredSecrets = ['SESSION_SECRET', 'HEALTH_ENCRYPTION_KEY', 'BARHAMTOSH_ADMIN_PASSCODE'];
+  const missingSecrets = requiredSecrets.filter((name) => {
+    const value = process.env[name];
+    return !value || value.trim().length < 32;
+  });
+  if (missingSecrets.length > 0) {
+    throw new Error(
+      `Production startup blocked: configure strong (32+ character) values for: ${missingSecrets.join(', ')}`
+    );
+  }
+}
+
 const RUNTIME_SESSION_SECRET = process.env.SESSION_SECRET || crypto.randomBytes(32).toString('hex');
 const RUNTIME_HEALTH_KEY = crypto
   .createHash('sha256')
