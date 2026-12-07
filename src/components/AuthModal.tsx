@@ -179,6 +179,7 @@ export const AuthModal: React.FC<Props> = ({ open, onClose, lang, adminClaimed, 
         )}
 
         {mode === 'otp' && step === 'phone' && (
+          <>
           <form onSubmit={requestOtp} className="mt-4 space-y-4">
             <div>
               <label className="mb-1.5 block text-xs font-medium text-slate-700 dark:text-slate-300">
@@ -212,9 +213,11 @@ export const AuthModal: React.FC<Props> = ({ open, onClose, lang, adminClaimed, 
               {flow === 'register' ? 'تسجيل الدخول' : 'إنشاء حساب جديد'}
             </button>
           </p>
+          </>
         )}
 
         {mode === 'otp' && step === 'verify' && (
+          <>
           <form onSubmit={verifyOtp} className="mt-4 space-y-3">
             {previewOtp && (
               <div className="rounded-lg border border-amber-300 bg-amber-50 px-3 py-2 text-xs text-amber-900 dark:border-amber-800 dark:bg-amber-950/40 dark:text-amber-200">
@@ -315,6 +318,7 @@ export const AuthModal: React.FC<Props> = ({ open, onClose, lang, adminClaimed, 
               {flow === 'register' ? 'تسجيل الدخول' : 'إنشاء حساب جديد'}
             </button>
           </p>
+          </>
         )}
 
         {mode === 'admin' && (
