@@ -9,9 +9,11 @@ import { initSchema } from './server/db.ts';
 import { createApiRouter } from './server/routes.ts';
 import { seedIfEmpty } from './server/seed.ts';
 import { attachWebSocketServer } from './server/ws.ts';
+import { createAuthV2Router, ensureBarhamtoshAuthSchema } from './server/auth-v2.ts';
 
 export async function createServerApp(options: { withVite?: boolean } = {}) {
   initSchema();
+  ensureBarhamtoshAuthSchema();
   seedIfEmpty();
 
   const app = express();
@@ -25,6 +27,8 @@ export async function createServerApp(options: { withVite?: boolean } = {}) {
   }
   app.use('/uploads', express.static(uploadsDir));
 
+  // Central phone/password auth is mounted first; legacy OTP-only endpoints are blocked outside explicit tests.
+  app.use('/api/auth', createAuthV2Router());
   app.use('/api', createApiRouter());
 
   if (options.withVite !== false) {
