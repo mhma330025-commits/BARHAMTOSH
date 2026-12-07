@@ -26,7 +26,7 @@ export async function sendWhatsAppOtp(recipient: string, code: string): Promise<
       : { delivered: false, detail: 'WhatsApp Cloud API credentials or approved template are missing' };
   }
 
-  const configuredSender = (process.env.WHATSAPP_BUSINESS_NUMBER || '01551081494').replace(/\\D/g, '');
+  const configuredSender = (process.env.WHATSAPP_BUSINESS_NUMBER || '01551081494').replace(/\D/g, '');
   if (configuredSender !== '01551081494' && configuredSender !== '201551081494') {
     return { delivered: false, detail: 'Configured WhatsApp sender does not match the approved BARHAMTOSH sender number' };
   }
@@ -45,7 +45,7 @@ export async function sendWhatsAppOtp(recipient: string, code: string): Promise<
       body: JSON.stringify({
         messaging_product: 'whatsapp',
         recipient_type: 'individual',
-        to: recipient.replace(/^\\+/, ''),
+        to: recipient.replace(/^\+/, ''),
         type: 'template',
         template: {
           name: process.env.WHATSAPP_TEMPLATE_NAME!.trim(),
