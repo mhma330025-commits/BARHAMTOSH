@@ -1,0 +1,12 @@
+name = "barhamtosh-d1-local-schema-test"
+main = "cloudflare/worker.ts"
+compatibility_date = "2026-12-07"
+
+# Local-only D1 binding for schema validation.
+# This placeholder ID is not a real Cloudflare database ID.
+# The validation script always passes --local and a temporary persistence path.
+[[d1_databases]]
+binding = "DB"
+database_name = "barhamtosh-local-schema-test"
+database_id = "00000000-0000-0000-0000-000000000001"
+migrations_dir = "migrations"
