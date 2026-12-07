@@ -162,7 +162,7 @@ export function createAuthV2Router() {
       return res.status(409).json({ error: 'رقم الهاتف مسجل بالفعل. استخدم الدخول أو تحديث الحساب القديم.' });
     }
 
-    const digits = phone.replace(/\\D/g, '');
+    const digits = phone.replace(/\D/g, '');
     const username = usernameInput || `citizen_${digits.slice(-8)}`;
     if (db.prepare('SELECT id FROM users WHERE username = ?').get(username)) {
       return res.status(409).json({ error: 'اسم المستخدم مستخدم بالفعل.' });
@@ -192,7 +192,7 @@ export function createAuthV2Router() {
   router.post('/verify-registration', rateLimit(10, 5 * 60 * 1000), (req, res) => {
     const phone = normalizePhone(String(req.body?.phone || ''));
     const code = String(req.body?.code || '').trim();
-    if (!phone || !/^\\d{6}$/.test(code)) return res.status(400).json({ error: 'رقم الهاتف أو رمز التحقق غير صحيح.' });
+    if (!phone || !/^\d{6}$/.test(code)) return res.status(400).json({ error: 'رقم الهاتف أو رمز التحقق غير صحيح.' });
     const user = db.prepare('SELECT * FROM users WHERE phone = ?').get(phone) as AccountRow | undefined;
     if (!user || user.verification_level !== 'pending_whatsapp') return res.status(400).json({ error: 'لا يوجد تسجيل بانتظار التحقق لهذا الرقم.' });
     const verified = verifyOtp(phone, code);
@@ -248,7 +248,7 @@ export function createAuthV2Router() {
     const password = typeof req.body?.password === 'string' ? req.body.password : '';
     const age = req.body?.age;
     const gender = req.body?.gender;
-    if (!phone || !/^\\d{6}$/.test(code)) return res.status(400).json({ error: 'رقم الهاتف أو رمز التحقق غير صحيح.' });
+    if (!phone || !/^\d{6}$/.test(code)) return res.status(400).json({ error: 'رقم الهاتف أو رمز التحقق غير صحيح.' });
     if (password.length < 8) return res.status(400).json({ error: 'كلمة المرور يجب ألا تقل عن 8 أحرف.' });
     if (!validateProfile(age, gender)) return res.status(400).json({ error: 'السن والنوع حقول إلزامية.' });
     const user = db.prepare('SELECT * FROM users WHERE phone = ?').get(phone) as AccountRow | undefined;
