@@ -1,0 +1,26 @@
+# Dependencies and build output
+node_modules/
+dist/
+build/
+coverage/
+
+# Local environment and secrets
+.env
+.env.*
+!.env.example
+
+# Runtime data and uploaded user content
+data/
+uploads/
+delivery/
+
+# Logs and temporary files
+*.log
+npm-debug.log*
+bun-debug.log*
+.DS_Store
+Thumbs.db
+
+# Local editor settings
+.vscode/
+.idea/
