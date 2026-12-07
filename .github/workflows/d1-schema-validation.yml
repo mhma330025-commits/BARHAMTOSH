@@ -26,6 +26,8 @@ jobs:
         run: npx tsx --test tests/d1-schema-migration.test.ts
       - name: Apply migration to isolated local D1 and verify inventory
         run: node scripts/verify-d1-local.mjs
+      - name: Test async D1 adapter contract
+        run: npm run test:d1-adapter
       - name: Test isolated Cloudflare Worker routes
         run: npm run test:worker
       - name: Build frontend production bundle
