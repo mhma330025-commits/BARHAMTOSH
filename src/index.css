@@ -86,6 +86,15 @@
     -webkit-tap-highlight-color: transparent;
   }
 
+  :focus-visible {
+    outline: 3px solid #0d9488;
+    outline-offset: 3px;
+  }
+
+  [role="dialog"] {
+    overscroll-behavior: contain;
+  }
+
   input, select, textarea {
     max-width: 100%;
   }
