@@ -18,6 +18,9 @@ export interface User {
   verification_level: VerificationLevel;
   is_minor: boolean;
   phone?: string;
+  age?: number | null;
+  gender?: 'male' | 'female' | null;
+  phone_verified?: boolean;
   email?: string | null;
   privacy_settings?: {
     showPhone: boolean;
