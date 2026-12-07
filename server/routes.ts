@@ -200,6 +200,13 @@ export function createApiRouter() {
     if (!phone) {
       return res.status(400).json({ error: 'يرجى إدخال رقم هاتف مصري (010/011/012/015) أو دولي صحيح.' });
     }
+    // OTP delivery is not yet connected to a verified SMS provider. Never issue
+    // or expose preview codes from a production deployment.
+    if (process.env.NODE_ENV === 'production') {
+      return res.status(503).json({
+        error: 'خدمة إرسال رمز التحقق غير مفعّلة بعد. يرجى المحاولة لاحقًا.',
+      });
+    }
     const code = String(Math.floor(100000 + Math.random() * 900000));
     const expiresAt = new Date(Date.now() + 5 * 60 * 1000).toISOString();
     db.prepare(`INSERT INTO otp_codes (phone, code_hash, expires_at) VALUES (?, ?, ?)`).run(
@@ -220,7 +227,7 @@ export function createApiRouter() {
       phone,
       isExistingUser: Boolean(existingUser),
       expiresAt,
-      previewOtp: process.env.SMS_PROVIDER_URL ? undefined : code,
+      previewOtp: code,
       message: 'تم إنشاء رمز التحقق OTP بنجاح (صالح لمدة 5 دقائق).',
     });
   });

@@ -49,7 +49,13 @@ export default function App() {
   const [activeProfileId, setActiveProfileId] = useState<number | null>(null);
   const [adminClaimed, setAdminClaimed] = useState(false);
 
-  const [authOpen, setAuthOpen] = useState(false);
+  const [authRoute, setAuthRoute] = useState<'login' | 'register' | null>(() => {
+    const path = window.location.pathname.replace(/\/+$/, '');
+    return path.endsWith('/register') ? 'register' : path.endsWith('/login') ? 'login' : null;
+  });
+  const defaultReturnPath = window.location.pathname.startsWith('/BARHAMTOSH') ? '/BARHAMTOSH/' : '/';
+  const requestedReturnTo = new URLSearchParams(window.location.search).get('returnTo') || defaultReturnPath;
+  const loginReturnToRef = useRef(requestedReturnTo.startsWith('/') && !requestedReturnTo.startsWith('//') && !requestedReturnTo.includes('/login') ? requestedReturnTo : '/');
   const [searchOpen, setSearchOpen] = useState(false);
   const [notifOpen, setNotifOpen] = useState(false);
   const [notifications, setNotifications] = useState<Array<Record<string, unknown>>>([]);
@@ -82,8 +88,31 @@ export default function App() {
 
   const handleBackHome = () => navigateToSection('home');
 
+  const appBasePath = window.location.pathname.startsWith('/BARHAMTOSH') ? '/BARHAMTOSH/' : '/';
+  const openLogin = () => {
+    if (!authRoute) loginReturnToRef.current = window.location.pathname + window.location.search;
+    const loginUrl = appBasePath + 'login?returnTo=' + encodeURIComponent(loginReturnToRef.current || appBasePath);
+    window.history.pushState({ page: 'login' }, '', loginUrl);
+    setAuthRoute('login');
+    window.scrollTo({ top: 0, behavior: 'auto' });
+  };
+  const switchAuthRoute = (route: 'login' | 'register') => {
+    const url = appBasePath + route + '?returnTo=' + encodeURIComponent(loginReturnToRef.current || appBasePath);
+    window.history.pushState({ page: route }, '', url);
+    setAuthRoute(route);
+    window.scrollTo({ top: 0, behavior: 'auto' });
+  };
+  const closeLogin = () => {
+    const target = loginReturnToRef.current || appBasePath;
+    window.history.replaceState({}, '', target);
+    setAuthRoute(null);
+    setActiveTab(resolveSectionFromUrl() || 'home');
+  };
+
   useEffect(() => {
     const onPopState = () => {
+      const currentPath = window.location.pathname.replace(/\/+$/, '');
+      setAuthRoute(currentPath.endsWith('/register') ? 'register' : currentPath.endsWith('/login') ? 'login' : null);
       const resolved = resolveSectionFromUrl() || 'home';
       setActiveTab(resolved);
       if (resolved === 'home') {
@@ -148,21 +177,21 @@ export default function App() {
         <CommunityMessagesModule
           user={user}
           initialSubTab={activeTab === 'messages' ? 'messages' : 'feed'}
-          onOpenAuth={() => setAuthOpen(true)}
+          onOpenAuth={openLogin}
         />
       );
     }
 
     if (activeTab === 'services') {
-      return <ServicesDirectoryModule user={user} onOpenAuth={() => setAuthOpen(true)} />;
+      return <ServicesDirectoryModule user={user} onOpenAuth={openLogin} />;
     }
 
     if (activeTab === 'craftsmen') {
-      return <CraftsmenDirectoryModule user={user} onOpenAuth={() => setAuthOpen(true)} />;
+      return <CraftsmenDirectoryModule user={user} onOpenAuth={openLogin} />;
     }
 
     if (activeTab === 'innovators') {
-      return <InnovatorsHubModule user={user} onOpenAuth={() => setAuthOpen(true)} />;
+      return <InnovatorsHubModule user={user} onOpenAuth={openLogin} />;
     }
 
     if (activeTab === 'market' || activeTab === 'transport') {
@@ -170,7 +199,7 @@ export default function App() {
         <MarketTransportModule
           user={user}
           mode={activeTab}
-          onOpenAuth={() => setAuthOpen(true)}
+          onOpenAuth={openLogin}
         />
       );
     }
@@ -179,18 +208,18 @@ export default function App() {
       return (
         <DeliveryUberModule
           user={user}
-          onOpenAuth={() => setAuthOpen(true)}
+          onOpenAuth={openLogin}
           onNavigate={navigateToSection}
         />
       );
     }
 
     if (activeTab === 'health') {
-      return <HealthSuiteModule user={user} profiles={profiles} onOpenAuth={() => setAuthOpen(true)} />;
+      return <HealthSuiteModule user={user} profiles={profiles} onOpenAuth={openLogin} />;
     }
 
     if (activeTab === 'map') {
-      return <VillageMapModule user={user} onOpenAuth={() => setAuthOpen(true)} />;
+      return <VillageMapModule user={user} onOpenAuth={openLogin} />;
     }
 
     if (activeTab === 'complaints' || activeTab === 'fund') {
@@ -198,7 +227,7 @@ export default function App() {
         <CivicDevelopmentModule
           user={user}
           mode={activeTab}
-          onOpenAuth={() => setAuthOpen(true)}
+          onOpenAuth={openLogin}
         />
       );
     }
@@ -213,7 +242,7 @@ export default function App() {
         <AssistantAndHubModule
           user={user}
           mode={activeTab}
-          onOpenAuth={() => setAuthOpen(true)}
+          onOpenAuth={openLogin}
           onNavigate={navigateToSection}
         />
       );
@@ -225,7 +254,7 @@ export default function App() {
           user={user}
           profiles={profiles}
           initialVerifyToken={initialVerifyQr}
-          onOpenAuth={() => setAuthOpen(true)}
+          onOpenAuth={openLogin}
           onNavigate={navigateToSection}
         />
       );
@@ -242,7 +271,7 @@ export default function App() {
           profiles={profiles}
           activeProfileId={activeProfileId}
           mode={activeTab}
-          onOpenAuth={() => setAuthOpen(true)}
+          onOpenAuth={openLogin}
           onLogout={() => {
             setUser(null);
             setProfiles([]);
@@ -258,6 +287,25 @@ export default function App() {
     return null;
   };
 
+  if (authRoute) {
+    return (
+      <AuthModal
+        open
+        standalone
+        flow={authRoute}
+        onSwitchFlow={switchAuthRoute}
+        onClose={closeLogin}
+        lang={lang}
+        adminClaimed={adminClaimed}
+        onAuthenticated={(u, profs) => {
+          setUser(u);
+          setProfiles(profs);
+          if (u.role === 'admin') setAdminClaimed(true);
+        }}
+      />
+    );
+  }
+
   return (
     <AppShell
       lang={lang}
@@ -271,7 +319,7 @@ export default function App() {
       user={user}
       unreadNotifications={unreadCount}
       onOpenSearch={() => setSearchOpen(true)}
-      onOpenAuth={() => setAuthOpen(true)}
+      onOpenAuth={openLogin}
       onOpenNotifications={() => setNotifOpen(true)}
     >
       {activeTab === 'home' ? (
@@ -280,7 +328,7 @@ export default function App() {
           user={user}
           weakNetMode={weakNetMode}
           onNavigate={navigateToSection}
-          onOpenAuth={() => setAuthOpen(true)}
+          onOpenAuth={openLogin}
         />
       ) : (
         <SectionWorkspaceShell sectionId={activeTab} user={user} onBackHome={handleBackHome}>
@@ -288,17 +336,6 @@ export default function App() {
         </SectionWorkspaceShell>
       )}
 
-      <AuthModal
-        open={authOpen}
-        onClose={() => setAuthOpen(false)}
-        lang={lang}
-        adminClaimed={adminClaimed}
-        onAuthenticated={(u, profs) => {
-          setUser(u);
-          setProfiles(profs);
-          if (u.role === 'admin') setAdminClaimed(true);
-        }}
-      />
 
       <UnifiedSearchModal
         open={searchOpen}

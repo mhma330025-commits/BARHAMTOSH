@@ -1,9 +1,9 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import {
   Home, Briefcase, MapPin, Users, UserCircle, MessageSquare, ShoppingBag, Car,
   Stethoscope, AlertTriangle, Landmark, Lightbulb, Sparkles, CalendarCheck,
   LayoutDashboard, BarChart3, LifeBuoy, Shield, Search, Bell, Sun, Moon,
-  Languages, Wifi, WifiOff, Download, PanelRightClose, PanelRightOpen, RefreshCw, FileText, Bike, Hammer, Info
+  Languages, Wifi, WifiOff, Download, PanelRightClose, PanelRightOpen, RefreshCw, FileText, Bike, Hammer, Info, Menu, X
 } from 'lucide-react';
 import { Lang, NavTabId, ThemeMode, User } from '../types';
 import { t } from '../lib/i18n';
@@ -45,7 +45,23 @@ export const AppShell: React.FC<AppShellProps> = ({
 }) => {
   const [collapsed, setCollapsed] = useState(false);
   const [showIosModal, setShowIosModal] = useState(false);
+  const [showMobileMenu, setShowMobileMenu] = useState(false);
   const [syncMessage, setSyncMessage] = useState<string | null>(null);
+
+  // Treat the mobile section sheet as a modal and support keyboard dismissal.
+  useEffect(() => {
+    if (!showMobileMenu) return;
+    const previousOverflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') setShowMobileMenu(false);
+    };
+    window.addEventListener('keydown', handleKeyDown);
+    return () => {
+      document.body.style.overflow = previousOverflow;
+      window.removeEventListener('keydown', handleKeyDown);
+    };
+  }, [showMobileMenu]);
   const isOnline = useOnlineStatus();
   const { isInstallable, isInstalled, isIOS, install } = usePWAInstall();
   const queuedCount = getOfflineQueue().length;
@@ -165,16 +181,16 @@ export const AppShell: React.FC<AppShellProps> = ({
         }`}
       >
         {/* Clean 3-Zone Top Header Bar */}
-        <header className="sticky top-0 z-20 flex h-14 items-center justify-between gap-4 border-b border-slate-200 bg-white/95 px-4 backdrop-blur-md dark:border-slate-800 dark:bg-[#0F172A]/95 lg:h-16 lg:px-6 no-print">
+        <header className="sticky top-0 z-20 flex h-14 min-w-0 items-center justify-between gap-1.5 border-b border-slate-200 bg-white/95 px-2 backdrop-blur-md dark:border-slate-800 dark:bg-[#0F172A]/95 sm:gap-3 sm:px-4 lg:h-16 lg:px-6 no-print">
           {/* Zone 1: Mobile Brand Mark */}
-          <div className="flex items-center gap-2.5 shrink-0 lg:hidden">
+          <div className="flex min-w-0 items-center gap-1.5 shrink-0 lg:hidden">
             <img
               src="/src/assets/images/barhamtosh_emblem_icon_1796603194628.jpg"
               alt="برهمتوش"
               referrerPolicy="no-referrer"
               className="h-8 w-8 rounded-lg object-cover"
             />
-            <span className="font-display text-base font-extrabold text-slate-900 dark:text-white whitespace-nowrap">
+            <span className="max-w-[74px] truncate font-display text-sm font-extrabold text-slate-900 dark:text-white whitespace-nowrap sm:max-w-none sm:text-base">
               {copy.brand}
             </span>
           </div>
@@ -182,14 +198,14 @@ export const AppShell: React.FC<AppShellProps> = ({
           {/* Zone 2: Unified Search Trigger */}
           <button
             onClick={onOpenSearch}
-            className="flex h-10 flex-1 max-w-xl items-center gap-2.5 rounded-xl border border-slate-200 bg-slate-50 px-3 text-xs text-slate-500 transition hover:border-slate-300 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-400"
+            className="flex h-9 min-w-0 flex-1 max-w-xl items-center gap-1.5 rounded-xl border border-slate-200 bg-slate-50 px-2 text-[11px] text-slate-500 transition hover:border-slate-300 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-400 sm:h-10 sm:gap-2.5 sm:px-3 sm:text-xs"
           >
             <Search className="h-4 w-4 shrink-0 text-teal-600" />
             <span className="truncate">{copy.searchPlaceholder}</span>
           </button>
 
           {/* Zone 3: Controls + Primary Account Action */}
-          <div className="flex items-center gap-1.5 shrink-0">
+          <div className="flex shrink-0 items-center gap-0.5 sm:gap-1.5">
             <button
               onClick={onToggleWeakNet}
               title={copy.weakNet}
@@ -296,13 +312,13 @@ export const AppShell: React.FC<AppShellProps> = ({
         )}
 
         {/* Main Workspace Viewport */}
-        <main className="mx-auto w-full max-w-7xl flex-1 px-4 py-5 pb-24 lg:px-6 lg:pb-8">
+        <main className="mx-auto w-full min-w-0 max-w-7xl flex-1 px-3 py-4 pb-[calc(5.5rem+env(safe-area-inset-bottom))] sm:px-4 sm:py-5 lg:px-6 lg:pb-8">
           {children}
         </main>
       </div>
 
       {/* Mobile Fixed Bottom Tab Bar (5 core items, <= 15% height cap) */}
-      <nav className="fixed bottom-0 left-0 right-0 z-30 grid h-16 grid-cols-5 border-t border-slate-200 bg-white/95 backdrop-blur-md dark:border-slate-800 dark:bg-[#0F172A]/95 lg:hidden no-print">
+      <nav className="fixed bottom-0 left-0 right-0 z-30 grid h-[calc(4rem+env(safe-area-inset-bottom))] grid-cols-6 border-t border-slate-200 bg-white/95 pb-[env(safe-area-inset-bottom)] backdrop-blur-md dark:border-slate-800 dark:bg-[#0F172A]/95 lg:hidden no-print">
         {mobileTabs.map((tab) => {
           const Icon = tab.icon;
           const active = activeTab === tab.id;
@@ -310,6 +326,7 @@ export const AppShell: React.FC<AppShellProps> = ({
             <button
               key={tab.id}
               onClick={() => onSelectTab(tab.id)}
+              aria-current={active ? "page" : undefined}
               className={`flex min-h-[44px] flex-col items-center justify-center gap-1 text-[11px] font-medium ${
                 active ? 'text-teal-700 dark:text-teal-400' : 'text-slate-500 dark:text-slate-400'
               }`}
@@ -319,7 +336,34 @@ export const AppShell: React.FC<AppShellProps> = ({
             </button>
           );
         })}
+        <button type="button" onClick={() => setShowMobileMenu(true)} aria-label="فتح جميع أقسام برهمتوش" aria-expanded={showMobileMenu} aria-haspopup="dialog" className={`flex min-h-[44px] flex-col items-center justify-center gap-1 text-[11px] font-medium ${!mobileTabs.some((tab) => tab.id === activeTab) ? "text-teal-700 dark:text-teal-400" : "text-slate-500 dark:text-slate-400"}`}>
+          <Menu className="h-5 w-5" />
+          <span>المزيد</span>
+        </button>
       </nav>
+
+      {showMobileMenu && (
+        <div className="fixed inset-0 z-50 lg:hidden" role="dialog" aria-modal="true" aria-label="جميع أقسام برهمتوش">
+          <button className="absolute inset-0 bg-slate-950/55 backdrop-blur-sm" onClick={() => setShowMobileMenu(false)} aria-label="إغلاق القائمة" />
+          <section className="absolute inset-x-0 bottom-0 max-h-[min(85dvh,760px)] overscroll-contain overflow-y-auto rounded-t-3xl border-t border-slate-200 bg-white p-4 pb-[calc(1rem+env(safe-area-inset-bottom))] shadow-2xl dark:border-slate-700 dark:bg-[#0F172A]">
+            <div className="mb-4 flex items-center justify-between">
+              <h2 className="font-display text-base font-extrabold">جميع أقسام برهمتوش</h2>
+              <button onClick={() => setShowMobileMenu(false)} className="flex h-10 w-10 items-center justify-center rounded-xl hover:bg-slate-100 dark:hover:bg-slate-800" aria-label="إغلاق"><X className="h-5 w-5" /></button>
+            </div>
+            <div className="grid grid-cols-2 gap-2 sm:grid-cols-3">
+              {navItems.map((item) => {
+                const Icon = item.icon;
+                const active = activeTab === item.id;
+                return (
+                  <button key={item.id} aria-current={active ? "page" : undefined} onClick={() => { onSelectTab(item.id); setShowMobileMenu(false); }} className={`flex min-h-12 min-w-0 items-center gap-2 rounded-xl border px-3 py-3 text-start text-xs font-semibold transition ${active ? 'border-teal-600 bg-teal-50 text-teal-800 dark:bg-teal-950/50 dark:text-teal-300' : 'border-slate-200 text-slate-700 hover:bg-slate-50 dark:border-slate-700 dark:text-slate-200 dark:hover:bg-slate-800'}`}>
+                    <Icon className="h-4 w-4 shrink-0" /><span className="min-w-0 truncate">{item.label}</span>
+                  </button>
+                );
+              })}
+            </div>
+          </section>
+        </div>
+      )}
 
       {/* iOS Install Instructions Modal */}
       {showIosModal && (
