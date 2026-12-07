@@ -3,14 +3,14 @@ import fs from "node:fs";
 import test from "node:test";
 import Database from "better-sqlite3";
 
-const migrationPath = path.resolve("migrations/0001_initial.sql");
+const migrationPath = "migrations/0001_initial.sql";
 const migrationSql = fs.readFileSync(migrationPath, "utf8");
 
 test("initial D1 migration creates the complete 71-table application schema", () => {
   const db = new Database(":memory:");
   try {
     db.pragma("foreign_keys = ON");
-    assert.doesNotMatch(migrationSql, /^\\s*PRAGMA\\b/im, "D1 migration must not depend on runtime PRAGMA statements");
+    assert.doesNotMatch(migrationSql, /^\s*PRAGMA\b/im, "D1 migration must not depend on runtime PRAGMA statements");
     db.exec(migrationSql);
 
     const tables = db.prepare(
@@ -55,7 +55,7 @@ test("initial D1 migration creates the complete 71-table application schema", ()
 });
 
 test("migration includes the reviewed source table declarations exactly once", () => {
-  const declarations = [...migrationSql.matchAll(/CREATE TABLE IF NOT EXISTS\\s+([A-Za-z_][A-Za-z0-9_]*)/gi)]
+  const declarations = [...migrationSql.matchAll(/CREATE TABLE IF NOT EXISTS\s+([A-Za-z_][A-Za-z0-9_]*)/gi)]
     .map((match) => match[1]);
   assert.equal(declarations.length, 71);
   assert.equal(new Set(declarations).size, 71, "each application table must be declared exactly once");
