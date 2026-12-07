@@ -941,6 +941,58 @@ test('25. Complete Project Delivery Package Info & Downloadable ZIP Integrity', 
   assert.ok(buf.includes('barhamtosh-super-app/.env.example'));
 });
 
+test('Auth V2: required profile fields, WhatsApp verification, password login, and session lookup', async () => {
+  const phone = '01577776661';
+
+  const missingProfile = await req('/api/auth/register', {
+    method: 'POST',
+    body: JSON.stringify({ phone, password: 'TestPass!2026', name: 'مستخدم اختبار' }),
+  });
+  assert.equal(missingProfile.status, 400);
+
+  const registration = await req('/api/auth/register', {
+    method: 'POST',
+    body: JSON.stringify({
+      phone,
+      password: 'TestPass!2026',
+      name: 'مستخدم اختبار المصادقة',
+      age: 17,
+      gender: 'male',
+    }),
+  });
+  assert.equal(registration.status, 202);
+  assert.ok(registration.data.previewOtp);
+
+  const verify = await req('/api/auth/verify-registration', {
+    method: 'POST',
+    body: JSON.stringify({ phone, code: registration.data.previewOtp }),
+  });
+  assert.equal(verify.status, 200);
+  assert.equal(verify.data.user.age, 17);
+  assert.equal(verify.data.user.gender, 'male');
+  assert.equal(verify.data.user.phone_verified, true);
+  assert.equal(verify.data.user.is_minor, true);
+  assert.ok(verify.data.token);
+
+  const me = await req('/api/auth/me', {}, verify.data.token);
+  assert.equal(me.status, 200);
+  assert.equal(me.data.user.phone, '+201577776661');
+
+  const badPassword = await req('/api/auth/login', {
+    method: 'POST',
+    body: JSON.stringify({ phone, password: 'WrongPass!2026' }),
+  });
+  assert.equal(badPassword.status, 401);
+
+  const login = await req('/api/auth/login', {
+    method: 'POST',
+    body: JSON.stringify({ phone, password: 'TestPass!2026' }),
+  });
+  assert.equal(login.status, 200);
+  assert.equal(login.data.user.barhamtosh_id, verify.data.user.barhamtosh_id);
+  assert.ok(login.data.token);
+});
+
 test('Teardown API server', async () => {
   server?.close();
   const { db } = await import('../server/db.ts');

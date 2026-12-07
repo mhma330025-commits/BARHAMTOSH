@@ -1,11 +1,24 @@
 import crypto from 'crypto';
 import path from 'path';
 
-// In-memory runtime fallback keys (when process.env secrets are not configured)
-const RUNTIME_SESSION_SECRET = process.env.SESSION_SECRET || crypto.randomBytes(32).toString('hex');
+// Production must use stable, independently configured secrets. Random fallbacks
+// are acceptable only for local development because they invalidate sessions/data
+// whenever a process restarts.
+const isProduction = process.env.NODE_ENV === 'production';
+const configuredSessionSecret = process.env.SESSION_SECRET;
+const configuredHealthKey = process.env.HEALTH_ENCRYPTION_KEY;
+
+if (isProduction && (!configuredSessionSecret || configuredSessionSecret.length < 32)) {
+  throw new Error('SESSION_SECRET must be configured with at least 32 characters in production.');
+}
+if (isProduction && (!configuredHealthKey || configuredHealthKey.length < 32)) {
+  throw new Error('HEALTH_ENCRYPTION_KEY must be configured with at least 32 characters in production.');
+}
+
+const RUNTIME_SESSION_SECRET = configuredSessionSecret || crypto.randomBytes(32).toString('hex');
 const RUNTIME_HEALTH_KEY = crypto
   .createHash('sha256')
-  .update(process.env.HEALTH_ENCRYPTION_KEY || RUNTIME_SESSION_SECRET)
+  .update(configuredHealthKey || RUNTIME_SESSION_SECRET)
   .digest();
 
 export function hashSecret(value: string): string {

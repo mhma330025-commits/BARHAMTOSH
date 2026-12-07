@@ -5,7 +5,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { Bell, X } from 'lucide-react';
 import { AppShell } from './components/AppShell';
-import { AuthModal } from './components/AuthModal';
+import { AuthModalV2 as AuthModal } from './components/AuthModalV2';
 import { SectionWorkspaceShell } from './components/SectionWorkspaceShell';
 import { UnifiedSearchModal } from './components/UnifiedSearchModal';
 import { apiFetch } from './lib/api';
