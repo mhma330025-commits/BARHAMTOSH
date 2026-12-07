@@ -1,7 +1,6 @@
 import assert from "node:assert/strict";
 import fs from "node:fs";
 import test from "node:test";
-import path from "node:path";
 import Database from "better-sqlite3";
 
 const migrationPath = path.resolve("migrations/0001_initial.sql");
@@ -19,6 +18,7 @@ test("initial D1 migration creates the complete 71-table application schema", ()
     ).all() as Array<{ name: string }>;
     assert.equal(tables.length, 71, "all declared application tables must be present");
 
+    const namesOfTables = new Set(tables.map((table) => table.name));
     const requiredColumns: Record<string, string[]> = {
       users: ["age", "gender", "phone_verified", "failed_login_attempts", "locked_until"],
       delivery_requests: [
@@ -40,6 +40,13 @@ test("initial D1 migration creates the complete 71-table application schema", ()
       for (const column of expected) assert.ok(names.has(column), `missing ${table}.${column}`);
     }
 
+    for (const table of tables) {
+      const references = db.prepare(`PRAGMA foreign_key_list("${table.name}")`).all() as Array<{ table: string }>;
+      for (const reference of references) {
+        assert.ok(namesOfTables.has(reference.table), `${table.name} references missing table ${reference.table}`);
+      }
+    }
+
     const foreignKeyErrors = db.prepare("PRAGMA foreign_key_check").all();
     assert.deepEqual(foreignKeyErrors, [], "schema must not contain invalid foreign-key declarations");
   } finally {
@@ -48,8 +55,10 @@ test("initial D1 migration creates the complete 71-table application schema", ()
 });
 
 test("migration includes the reviewed source table declarations exactly once", () => {
-  const declarations = migrationSql.match(/CREATE TABLE IF NOT EXISTS/gi) ?? [];
+  const declarations = [...migrationSql.matchAll(/CREATE TABLE IF NOT EXISTS\\s+([A-Za-z_][A-Za-z0-9_]*)/gi)]
+    .map((match) => match[1]);
   assert.equal(declarations.length, 71);
+  assert.equal(new Set(declarations).size, 71, "each application table must be declared exactly once");
   assert.match(migrationSql, /CREATE TABLE IF NOT EXISTS users/i);
   assert.match(migrationSql, /CREATE TABLE IF NOT EXISTS invoice_tax_records/i);
   assert.match(migrationSql, /CREATE TABLE IF NOT EXISTS innovation_agreements/i);
