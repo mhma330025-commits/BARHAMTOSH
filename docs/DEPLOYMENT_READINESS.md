@@ -38,12 +38,11 @@ endpoint reports that the key is not configured.
 
 ## Production blockers to resolve
 
-- **OTP delivery is not verified.** In `server/routes.ts`, the OTP response
-  includes `previewOtp` whenever `SMS_PROVIDER_URL` is unset, and hides it
-  when that variable is set. The reviewed code does not demonstrate an actual
-  SMS-provider request. Do not treat setting that variable alone as an SMS
-  integration. Implement and test a real provider adapter, then ensure preview
-  codes can never be returned in production.
+- **OTP delivery is not integrated.** Production OTP requests now return HTTP
+  503 and do not generate or expose preview codes. This is an intentional
+  fail-closed safeguard until a real SMS provider adapter is implemented,
+  configured, and tested end to end. `SMS_PROVIDER_URL` alone is not an
+  integration and must not be treated as one.
 - **Persistent storage is required.** The application uses SQLite and a local
   uploads directory. Any hosting platform must provide durable persistent
   storage and backups for the database, uploads, and encryption keys.
