@@ -10,9 +10,11 @@ interface Props {
   adminClaimed: boolean;
   onAuthenticated: (user: User, profiles: ActivityProfile[]) => void;
   standalone?: boolean;
+  flow?: 'login' | 'register';
+  onSwitchFlow?: (flow: 'login' | 'register') => void;
 }
 
-export const AuthModal: React.FC<Props> = ({ open, onClose, lang, adminClaimed, onAuthenticated, standalone = false }) => {
+export const AuthModal: React.FC<Props> = ({ open, onClose, lang, adminClaimed, onAuthenticated, standalone = false, flow = 'login', onSwitchFlow }) => {
   const [mode, setMode] = useState<'otp' | 'admin'>('otp');
   const [step, setStep] = useState<'phone' | 'verify'>('phone');
   const [phone, setPhone] = useState('');
@@ -45,6 +47,14 @@ export const AuthModal: React.FC<Props> = ({ open, onClose, lang, adminClaimed, 
         method: 'POST',
         body: JSON.stringify({ phone }),
       });
+      if (flow === 'register' && res.isExistingUser) {
+        setError('هذا الرقم لديه حساب بالفعل. انتقل إلى صفحة تسجيل الدخول.');
+        return;
+      }
+      if (flow === 'login' && !res.isExistingUser) {
+        setError('هذا الرقم غير مسجل. انتقل إلى صفحة إنشاء حساب جديد.');
+        return;
+      }
       setIsExisting(res.isExistingUser);
       setPreviewOtp(res.previewOtp || null);
       if (res.previewOtp) setCode(res.previewOtp);
@@ -100,12 +110,10 @@ export const AuthModal: React.FC<Props> = ({ open, onClose, lang, adminClaimed, 
         <div className="flex items-center justify-between border-b border-slate-200 pb-4 dark:border-slate-800">
           <div>
             <h2 className="text-lg font-bold text-slate-900 dark:text-white">
-              {lang === 'ar' ? 'الحساب الموحد — برهمتوش' : 'Unified Barhamtosh Account'}
+              {flow === 'register' ? (lang === 'ar' ? 'إنشاء حساب جديد' : 'Create your account') : (lang === 'ar' ? 'تسجيل الدخول — برهمتوش' : 'Sign in — Barhamtosh')}
             </h2>
             <p className="mt-0.5 text-xs text-slate-500 dark:text-slate-400">
-              {lang === 'ar'
-                ? 'حساب واحد لكل شخص بجميع الأنشطة · معرف رقمي فريد'
-                : 'One account per person across all activities'}
+              {flow === 'register' ? (lang === 'ar' ? 'أنشئ حسابك الموحد للوصول إلى خدمات برهمتوش' : 'Create one account for all Barhamtosh services') : (lang === 'ar' ? 'ادخل إلى حسابك الموحد في برهمتوش' : 'Access your unified Barhamtosh account')}
             </p>
           </div>
           {standalone ? (
@@ -117,7 +125,7 @@ export const AuthModal: React.FC<Props> = ({ open, onClose, lang, adminClaimed, 
           )}
         </div>
 
-        <div className="mt-4 flex gap-1 rounded-lg bg-slate-100 p-1 dark:bg-slate-800">
+        {flow === 'login' && <div className="mt-4 flex gap-1 rounded-lg bg-slate-100 p-1 dark:bg-slate-800">
           <button
             type="button"
             onClick={() => {
@@ -152,7 +160,7 @@ export const AuthModal: React.FC<Props> = ({ open, onClose, lang, adminClaimed, 
               ? 'تفعيل المدير الأول'
               : 'Claim Initial Admin'}
           </button>
-        </div>
+        </div>}
 
         {error && (
           <div className="mt-4 rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-xs text-red-700 dark:border-red-900/60 dark:bg-red-950/40 dark:text-red-300">
@@ -185,9 +193,15 @@ export const AuthModal: React.FC<Props> = ({ open, onClose, lang, adminClaimed, 
               className="flex h-11 w-full items-center justify-center gap-2 rounded-lg bg-slate-900 px-4 text-sm font-semibold text-white transition hover:bg-slate-800 disabled:opacity-50 dark:bg-teal-600 dark:hover:bg-teal-500"
             >
               <KeyRound className="h-4 w-4" />
-              {loading ? 'جارٍ الإرسال...' : lang === 'ar' ? 'إرسال رمز التحقق OTP' : 'Send OTP Code'}
+              {loading ? 'جارٍ الإرسال...' : flow === 'register' ? (lang === 'ar' ? 'متابعة إنشاء الحساب' : 'Continue registration') : (lang === 'ar' ? 'إرسال رمز الدخول' : 'Send sign-in code')}
             </button>
           </form>
+          <p className="text-center text-xs text-slate-500 dark:text-slate-400">
+            {flow === 'register' ? 'لديك حساب بالفعل؟' : 'ليس لديك حساب؟'}{' '}
+            <button type="button" onClick={() => onSwitchFlow?.(flow === 'register' ? 'login' : 'register')} className="font-semibold text-teal-700 hover:underline dark:text-teal-300">
+              {flow === 'register' ? 'تسجيل الدخول' : 'إنشاء حساب جديد'}
+            </button>
+          </p>
         )}
 
         {mode === 'otp' && step === 'verify' && (
@@ -285,6 +299,12 @@ export const AuthModal: React.FC<Props> = ({ open, onClose, lang, adminClaimed, 
               </button>
             </div>
           </form>
+          <p className="text-center text-xs text-slate-500 dark:text-slate-400">
+            {flow === 'register' ? 'لديك حساب بالفعل؟' : 'ليس لديك حساب؟'}{' '}
+            <button type="button" onClick={() => onSwitchFlow?.(flow === 'register' ? 'login' : 'register')} className="font-semibold text-teal-700 hover:underline dark:text-teal-300">
+              {flow === 'register' ? 'تسجيل الدخول' : 'إنشاء حساب جديد'}
+            </button>
+          </p>
         )}
 
         {mode === 'admin' && (
