@@ -12,7 +12,8 @@
     "lint": "tsc --noEmit",
     "test": "BARHAMTOSH_ALLOW_PREVIEW_OTP=true tsx tests/api.test.ts",
     "schema:export": "tsx scripts/export-schema.ts",
-    "package:delivery": "tsx scripts/build-delivery-package.ts"
+    "package:delivery": "tsx scripts/build-delivery-package.ts",
+    "test:worker": "tsx --test tests/cloudflare-worker.test.ts"
   },
   "dependencies": {
     "@google/genai": "^3.7.0",
