@@ -148,7 +148,7 @@ export const AuthModal: React.FC<Props> = ({ open, onClose, lang, adminClaimed, 
                 : 'text-slate-600 dark:text-slate-400'
             }`}
           >
-            {lang === 'ar' ? 'دخول / تسجيل برقم الهاتف' : 'Phone + OTP'}
+            {lang === 'ar' ? 'تسجيل الدخول برقم الهاتف' : 'Phone + OTP'}
           </button>
           <button
             type="button"
