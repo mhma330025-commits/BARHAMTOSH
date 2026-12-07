@@ -20,55 +20,60 @@ The GitHub Actions workflow at `.github/workflows/ci.yml` runs the type check,
 API/integration tests, and production build for pushes to `main`, pushes to
 `prep/**`, and pull requests targeting `main`.
 
+## Container deployment
+
+A production `Dockerfile` is included for hosts that build from the GitHub
+repository. The service listens on the host-provided `PORT` (default 3000).
+Configure durable mounted volumes for both `/app/data` and `/app/uploads`.
+Back up the SQLite database, uploaded files, and encryption keys together.
+Do not use ephemeral container storage for user data.
+
 ## Environment setup
 
-1. Copy `.env.example` to `.env` for local development.
-2. Generate independent, high-entropy values for `SESSION_SECRET` and
-   `HEALTH_ENCRYPTION_KEY`.
-3. Keep both values stable across restarts and deployments. Back them up
-   securely. The application currently creates runtime fallback values when
-   they are absent; those fallback values change on process restart. This can
-   invalidate sessions and make previously encrypted health data unreadable.
-4. Set `BARHAMTOSH_ADMIN_PASSCODE` securely before exposing first-run admin
-   setup to the public.
-5. Keep `.env` and all real credentials out of Git.
+Configure these values in the hosting provider's secret/environment settings;
+never commit real credentials:
 
-`GEMINI_API_KEY` is optional for the AI assistant. Without it, the assistant
-endpoint reports that the key is not configured.
+- `NODE_ENV=production`
+- `SESSION_SECRET`: independent random secret, at least 32 characters.
+- `HEALTH_ENCRYPTION_KEY`: separate random secret, at least 32 characters.
+- `BARHAMTOSH_ADMIN_PASSCODE`: strong first-run admin secret, at least 32 characters.
+- `PORT`: supplied by the hosting platform (defaults to 3000).
+- `GEMINI_API_KEY`: optional; required only for the Gemini assistant.
+
+Production startup now fails closed if any of the three required secrets are
+missing or shorter than 32 characters. Keep the session and health keys stable
+across restarts; back them up securely. Changing them invalidates sessions and
+can make previously encrypted health data unreadable.
 
 ## Production blockers to resolve
 
 - **OTP delivery is not integrated.** Production OTP requests now return HTTP
   503 and do not generate or expose preview codes. This is an intentional
   fail-closed safeguard until a real SMS provider adapter is implemented,
-  configured, and tested end to end. `SMS_PROVIDER_URL` alone is not an
-  integration and must not be treated as one.
-- **Persistent storage is required.** The application uses SQLite and a local
-  uploads directory. Any hosting platform must provide durable persistent
-  storage and backups for the database, uploads, and encryption keys.
-- **Secrets must be validated at startup.** Production startup should fail
-  closed if required secrets are absent or weak, rather than silently using
-  per-process fallback keys.
+  configured, and tested end to end.
+- **Persistent storage is mandatory.** Mount durable storage at `/app/data`
+  and `/app/uploads`; test backup and restore procedures.
+- **Rate limiting is in-memory.** Multi-instance production deployments need a
+  shared rate-limit store and monitoring.
 - **External services remain separate tasks.** Payment, SMS, tax/e-invoice,
   mapping, and AI provider integrations must each be configured and verified
   with their own credentials and test environments before being described as
   live services.
-- **Operational protection needs review.** The current rate limiter is
-  in-memory; production deployments with multiple server instances need a
-  shared rate-limit store and monitoring.
+- **Operational protection needs review.** Validate HTTPS, logging, monitoring,
+  access controls, upload scanning, and database restore procedures.
 
 ## Safe release sequence
 
-1. Run the GitHub Actions checks and resolve any failures.
-2. Review authentication, OTP, admin initialization, uploads, and sensitive
-   health-data handling.
+1. Run GitHub Actions and resolve all failures.
+2. Review authentication, admin initialization, uploads, and sensitive health data.
 3. Configure secrets and durable storage in the hosting provider.
-4. Test the application in a private staging environment using test data.
-5. Verify backups, restore procedures, HTTPS, logs, and monitoring.
-6. Deploy only after the production blockers above are resolved.
+4. Deploy to a private staging environment using test data.
+5. Implement and verify SMS delivery before enabling production OTP login.
+6. Verify backups, restore procedures, HTTPS, logs, and monitoring.
+7. Deploy publicly only after the production blockers are resolved.
 
 ## Current status
 
-This document and CI workflow prepare the repository for repeatable checks.
-They do not constitute a production security audit, successful live deployment,
-or confirmation that third-party services are connected.
+The repository now has repeatable CI checks and a production container recipe.
+These are preparation steps, not a live deployment, a full production security
+audit, or confirmation that third-party services are connected.
