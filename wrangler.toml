@@ -6,6 +6,8 @@ workers_dev = true
 [vars]
 APP_ENV = "preview"
 
-# Intentionally no production routes, secrets, database credentials, or
-# Hyperdrive binding yet. Add Hyperdrive only after a PostgreSQL provider
-# and a staging database have been explicitly selected and provisioned.
+# D1 is not bound yet. Create the D1 database only after reviewing
+# the migration plan and confirming the account's Free-plan capacity.
+# Then add [[d1_databases]] with the real database_name, database_id,
+# and binding = "DB". Never commit production credentials or secrets.
+# No production routes, R2 bucket, or Durable Object namespace is configured.
