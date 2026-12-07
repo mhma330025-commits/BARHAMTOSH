@@ -26,7 +26,7 @@ Inventory generated from the tracked TypeScript server files on `feature/postgre
 
 - Native driver: `better-sqlite3` is imported by `server/db.ts`; it is synchronous and depends on a native Node module. It cannot be carried into the Workers runtime as-is.
 - Database file: local `data/barhamtosh.db`, with WAL and foreign-key PRAGMAs.
-- Schema: 71 declared application tables in the current schema, plus idempotent column additions for `delivery_requests`, `innovations`, and user auth fields.
+- Schema: exactly 71 declared application tables, 71 primary-key declarations, 29 inline UNIQUE declarations, 126 foreign-key REFERENCES clauses, and 1 CHECK constraint in the checked-in schema snapshot. No standalone CREATE INDEX statements were found in that snapshot or `server/db.ts`; query-performance/index design still needs a dedicated review. There are also idempotent column additions for `delivery_requests`, `innovations`, and user auth fields.
 - Identity generation: 86 static uses of `lastInsertRowid` across the scanned files. PostgreSQL migration must use `INSERT ... RETURNING id` (or an equivalent explicit helper) and preserve numeric ID compatibility where required.
 - Transactions: 9 direct `db.transaction` occurrences across delivery, innovation, invoice, core route, and seed services. Each must be converted to async PostgreSQL transactions with explicit rollback/error propagation.
 - Conflict handling: 9 `INSERT OR IGNORE` occurrences and 1 `INSERT OR REPLACE` occurrence. These need semantic review; PostgreSQL `ON CONFLICT DO NOTHING/DO UPDATE` is not automatically equivalent to SQLite REPLACE.
@@ -39,7 +39,7 @@ Inventory generated from the tracked TypeScript server files on `feature/postgre
 
 - `server.ts` creates a long-lived Express/Node HTTP server, serves Vite/static assets, creates a local `uploads/` directory, and attaches the existing WebSocket server.
 - `server/ws.ts` uses the `ws` Node package and is attached to the Node HTTP server. This needs a separately designed Durable Objects/WebSocket implementation; it is not a simple package swap.
-- `server/routes.ts` and `server/innovations.ts` contain filesystem/upload-related operations; inspect all upload routes before moving object storage to R2.
+- `server/routes.ts` configures Multer disk storage under local `uploads/` and serves upload URLs; `server/innovations.ts` stores innovation-file metadata and URLs. The route module also reads a generated delivery ZIP/manifest from the local `delivery/` directory. Move these file flows to R2 only after mapping authorization, size/type limits, download access, and delivery-package behavior.
 - `server/seed.ts` runs from `server.ts` startup through `seedIfEmpty()`. The Worker proof-of-concept must not import or invoke it.
 
 ## Migration order
