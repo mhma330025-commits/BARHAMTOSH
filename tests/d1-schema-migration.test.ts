@@ -54,11 +54,16 @@ test("initial D1 migration creates the complete 71-table application schema", ()
   }
 });
 
-test("migration includes the reviewed source table declarations exactly once", () => {
+test("migration table inventory matches server/db.ts exactly", () => {
+  const sourceSql = fs.readFileSync("server/db.ts", "utf8");
+  const sourceTables = [...sourceSql.matchAll(/CREATE TABLE IF NOT EXISTS\s+([A-Za-z_][A-Za-z0-9_]*)/gi)]
+    .map((match) => match[1]);
   const declarations = [...migrationSql.matchAll(/CREATE TABLE IF NOT EXISTS\s+([A-Za-z_][A-Za-z0-9_]*)/gi)]
     .map((match) => match[1]);
+  assert.equal(sourceTables.length, 71);
   assert.equal(declarations.length, 71);
   assert.equal(new Set(declarations).size, 71, "each application table must be declared exactly once");
+  assert.deepEqual(declarations, sourceTables, "migration table order and names must match source schema");
   assert.match(migrationSql, /CREATE TABLE IF NOT EXISTS users/i);
   assert.match(migrationSql, /CREATE TABLE IF NOT EXISTS invoice_tax_records/i);
   assert.match(migrationSql, /CREATE TABLE IF NOT EXISTS innovation_agreements/i);
