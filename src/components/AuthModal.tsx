@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { ShieldCheck, Phone, KeyRound, UserPlus, X } from 'lucide-react';
 import { apiFetch, setAuthToken } from '../lib/api';
 import { ActivityProfile, Lang, User } from '../types';
@@ -31,6 +31,16 @@ export const AuthModal: React.FC<Props> = ({ open, onClose, lang, adminClaimed, 
   const [adminName, setAdminName] = useState('مدير منصة برهمتوش');
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
+
+  useEffect(() => {
+    setStep('phone');
+    setCode('');
+    setPreviewOtp(null);
+    setError(null);
+    setName('');
+    setUsername('');
+    setEmail('');
+  }, [flow]);
 
   if (!open) return null;
 
