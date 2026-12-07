@@ -23,5 +23,7 @@ jobs:
         run: npm run lint
       - name: Production frontend build
         run: npm run build
+      - name: Cloudflare Worker unit tests
+        run: npm run test:worker
       - name: Existing API regression tests
         run: npm test
