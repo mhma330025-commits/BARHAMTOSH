@@ -13,7 +13,8 @@
     "test": "BARHAMTOSH_ALLOW_PREVIEW_OTP=true tsx tests/api.test.ts && tsx --test tests/d1-schema-migration.test.ts",
     "schema:export": "tsx scripts/export-schema.ts",
     "package:delivery": "tsx scripts/build-delivery-package.ts",
-    "test:worker": "tsx --test tests/cloudflare-worker.test.ts"
+    "test:worker": "tsx --test tests/cloudflare-worker.test.ts",
+    "test:d1-adapter": "tsx --test tests/d1-database-adapter.test.ts"
   },
   "dependencies": {
     "@google/genai": "^3.7.0",
