@@ -12,7 +12,7 @@ permissions:
 jobs:
   validate-local-d1-schema:
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 20
     steps:
       - name: Check out repository
         uses: actions/checkout@v4
@@ -26,3 +26,7 @@ jobs:
         run: npx tsx --test tests/d1-schema-migration.test.ts
       - name: Apply migration to isolated local D1 and verify inventory
         run: node scripts/verify-d1-local.mjs
+      - name: Test isolated Cloudflare Worker routes
+        run: npm run test:worker
+      - name: Build frontend production bundle
+        run: npm run build
