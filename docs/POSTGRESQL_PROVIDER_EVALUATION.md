@@ -27,8 +27,7 @@ Neon's published Free plan currently includes:
 - 6 hours of instant-restore history and one manual snapshot.
 
 Official source:
-- https://neon.com/docs/introduction/pro-plan
-- https://neon.com/docs/introduction/limits
+- https://github.com/neondatabase/website/blob/main/content/faqs/free-plan-limits-and-quotas.md
 
 Cloudflare Hyperdrive is included in the Workers Free plan with a published limit of 100,000 database queries per day. Exceeding a Free-plan quota can cause further operations to fail until reset.
 - https://developers.cloudflare.com/hyperdrive/platform/pricing/
