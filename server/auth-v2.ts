@@ -270,10 +270,11 @@ export function createAuthV2Router() {
     if (!validateProfile(age, gender)) return res.status(400).json({ error: 'السن والنوع حقول إلزامية.' });
     const user = db.prepare('SELECT * FROM users WHERE phone = ?').get(phone) as AccountRow | undefined;
     if (!user) return res.status(404).json({ error: 'لم نعثر على حساب بهذا الرقم.' });
+    if (!user.is_active) return res.status(403).json({ error: 'الحساب موقوف ولا يمكن تحديث بيانات الدخول.' });
     const verified = verifyOtp(phone, code);
     if (!verified.ok) return res.status(verified.status).json({ error: verified.error });
 
-    db.prepare("UPDATE users SET password_hash = ?, age = ?, gender = ?, is_minor = ?, phone_verified = 1, is_active = 1, verification_level = 'phone_verified', failed_login_attempts = 0, locked_until = NULL WHERE id = ?")
+    db.prepare("UPDATE users SET password_hash = ?, age = ?, gender = ?, is_minor = ?, phone_verified = 1, verification_level = 'phone_verified', failed_login_attempts = 0, locked_until = NULL WHERE id = ?")
       .run(hashSecret(password), Number(age), gender, Number(age) < 18 ? 1 : 0, user.id);
     const updated = db.prepare('SELECT * FROM users WHERE id = ?').get(user.id) as AccountRow;
     const session = issueSession(updated);
