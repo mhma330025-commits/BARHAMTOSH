@@ -9,12 +9,13 @@ interface Props {
   lang: Lang;
   adminClaimed: boolean;
   onAuthenticated: (user: User, profiles: ActivityProfile[]) => void;
+  standalone?: boolean;
 }
 
-export const AuthModal: React.FC<Props> = ({ open, onClose, lang, adminClaimed, onAuthenticated }) => {
+export const AuthModal: React.FC<Props> = ({ open, onClose, lang, adminClaimed, onAuthenticated, standalone = false }) => {
   const [mode, setMode] = useState<'otp' | 'admin'>('otp');
   const [step, setStep] = useState<'phone' | 'verify'>('phone');
-  const [phone, setPhone] = useState('01012345001');
+  const [phone, setPhone] = useState('');
   const [code, setCode] = useState('');
   const [previewOtp, setPreviewOtp] = useState<string | null>(null);
   const [isExisting, setIsExisting] = useState(true);
@@ -94,8 +95,8 @@ export const AuthModal: React.FC<Props> = ({ open, onClose, lang, adminClaimed, 
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/65 p-4 backdrop-blur-sm">
-      <div className="w-full max-w-md rounded-2xl border border-slate-200 bg-white p-6 shadow-2xl dark:border-slate-800 dark:bg-slate-900">
+    <main className={standalone ? "min-h-screen w-full bg-slate-100 px-4 py-8 dark:bg-[#080E17] sm:py-12" : "fixed inset-0 z-50 flex items-center justify-center bg-slate-950/65 p-4 backdrop-blur-sm"}>
+      <div className={standalone ? "mx-auto my-4 w-full max-w-xl rounded-3xl border border-slate-200 bg-white p-6 shadow-2xl dark:border-slate-800 dark:bg-slate-900 sm:p-8" : "w-full max-w-md rounded-2xl border border-slate-200 bg-white p-6 shadow-2xl dark:border-slate-800 dark:bg-slate-900"}>
         <div className="flex items-center justify-between border-b border-slate-200 pb-4 dark:border-slate-800">
           <div>
             <h2 className="text-lg font-bold text-slate-900 dark:text-white">
@@ -107,13 +108,13 @@ export const AuthModal: React.FC<Props> = ({ open, onClose, lang, adminClaimed, 
                 : 'One account per person across all activities'}
             </p>
           </div>
-          <button
-            onClick={onClose}
-            aria-label="إغلاق"
-            className="flex h-10 w-10 items-center justify-center rounded-lg text-slate-500 hover:bg-slate-100 dark:hover:bg-slate-800"
-          >
-            <X className="h-5 w-5" />
-          </button>
+          {standalone ? (
+            <button type="button" onClick={onClose} className="rounded-lg px-3 py-2 text-xs font-semibold text-teal-700 hover:bg-teal-50 dark:text-teal-300 dark:hover:bg-slate-800">العودة للموقع</button>
+          ) : (
+            <button onClick={onClose} aria-label="إغلاق" className="flex h-10 w-10 items-center justify-center rounded-lg text-slate-500 hover:bg-slate-100 dark:hover:bg-slate-800">
+              <X className="h-5 w-5" />
+            </button>
+          )}
         </div>
 
         <div className="mt-4 flex gap-1 rounded-lg bg-slate-100 p-1 dark:bg-slate-800">
@@ -177,11 +178,6 @@ export const AuthModal: React.FC<Props> = ({ open, onClose, lang, adminClaimed, 
                   className="w-full rounded-lg border border-slate-300 bg-white py-2.5 pr-10 pl-3 text-sm tabular-nums text-slate-900 focus:border-teal-600 focus:outline-none dark:border-slate-700 dark:bg-slate-950 dark:text-white"
                 />
               </div>
-              <p className="mt-1.5 text-[11px] text-slate-500 dark:text-slate-400">
-                {lang === 'ar'
-                  ? 'حسابات جاهزة للاختبار السريع: 01012345001 (مواطن) · 01012345002 (طبيب) · 01012345003 (صيدلية) · 01012345004 (معمل) · 01012345009 (سائق)'
-                  : 'Test accounts: 01012345001 (Citizen) · 01012345002 (Doctor) · 01012345003 (Pharmacy)'}
-              </p>
             </div>
             <button
               type="submit"
@@ -337,6 +333,6 @@ export const AuthModal: React.FC<Props> = ({ open, onClose, lang, adminClaimed, 
           </form>
         )}
       </div>
-    </div>
+    </main>
   );
 };
